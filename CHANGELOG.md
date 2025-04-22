@@ -20,6 +20,12 @@ notes on GitHub when we make a new release.__
   `cp310-abi3-*.whl`. Downstream packagers may need to update tooling
   that pattern-matches on wheel names.
 
+- Fixes {py:obj}`~bytewax.connectors.kafka.KafkaSource` hanging at
+  startup when an `oauth_cb` is set in `add_config` (e.g. with
+  `"sasl.mechanism": "OAUTHBEARER"`) and `confluent-kafka` is older
+  than 2.13: the callback was never called while fetching topic
+  metadata.
+
 ## v0.21.1
 
 - `join_window` operator now supports using stream-order via the
