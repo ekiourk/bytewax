@@ -1,7 +1,7 @@
 import re
 import uuid
 from concurrent.futures import wait
-from typing import Tuple
+from typing import Optional, Tuple
 
 import bytewax.operators as op
 import pytest
@@ -129,8 +129,19 @@ def test_input_raises_on_topic_not_exist(kafka_server, kafka_config):
     )
     op.output("out", s, TestingSink(out))
 
-    with raises(BytewaxRuntimeError):
+    with raises(BytewaxRuntimeError) as exc_info:
         run_main(flow)
+
+    causes = []
+    ex: Optional[BaseException] = exc_info.value
+    while ex is not None:
+        causes.append(str(ex))
+        ex = ex.__cause__
+    expect = (
+        "error listing partitions for Kafka topic `'missing-topic'`: "
+        "Broker: Unknown topic or partition"
+    )
+    assert any(expect in c for c in causes), causes
 
 
 def test_input_raises_on_str_brokers(kafka_server, tmp_topic):

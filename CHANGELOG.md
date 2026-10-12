@@ -26,6 +26,13 @@ notes on GitHub when we make a new release.__
   than 2.13: the callback was never called while fetching topic
   metadata.
 
+- {py:obj}`~bytewax.connectors.kafka.KafkaSource` no longer blocks
+  forever at startup when the brokers are unreachable. It now gives
+  up fetching topic metadata after 30 seconds and fails with a
+  `RuntimeError` naming the brokers and topic. It also fails instead
+  of silently reading nothing when a topic has no partitions. See
+  "Startup and Unreachable Brokers" in the Kafka guide.
+
 ## v0.21.1
 
 - `join_window` operator now supports using stream-order via the
