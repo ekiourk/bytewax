@@ -20,6 +20,12 @@ notes on GitHub when we make a new release.__
   `cp310-abi3-*.whl`. Downstream packagers may need to update tooling
   that pattern-matches on wheel names.
 
+- Fixes dataflows slowing down as workers are added when a stream is
+  read by more than one operator. Copying an item no longer takes the
+  GIL. The cost is one memory allocation per item: single-worker
+  dataflows get slower, by about 10% with steps that do some work and
+  25-50% with only trivial steps.
+
 ## v0.21.1
 
 - `join_window` operator now supports using stream-order via the
