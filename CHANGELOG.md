@@ -20,12 +20,11 @@ notes on GitHub when we make a new release.__
   `cp310-abi3-*.whl`. Downstream packagers may need to update tooling
   that pattern-matches on wheel names.
 
-- Fixes dataflows slowing down as workers are added when a stream is
-  read by more than one operator. Copying an item no longer takes the
-  GIL, and sinks take it once per batch instead of once per item. The
-  cost is one memory allocation per item: single-worker
-  dataflows get slower, by about 10% with steps that do some work and
-  25-50% with only trivial steps.
+- Copying items between steps no longer takes the GIL, which the
+  upgrade to PyO3 0.22 since v0.21.1 would otherwise have required.
+  The cost is one memory allocation per item: single-worker dataflows
+  get slower, by about 10% with steps that do some work and 25-50%
+  with only trivial steps.
 
 ## v0.21.1
 

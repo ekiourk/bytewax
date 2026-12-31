@@ -32,7 +32,9 @@ static PICKLE_MODULE: GILOnceCell<Py<PyModule>> = GILOnceCell::new();
 /// than one operator, so taking the GIL there made workers contend
 /// on it and multi-worker dataflows slowed down. Cloning the [`Arc`]
 /// instead defers the Python incref until the item is unwrapped back
-/// into a [`PyObject`], which happens with the GIL already held.
+/// into a [`PyObject`]. Unwrap items that might be shared with
+/// another operator inside a `with_gil` block, otherwise each one
+/// takes the GIL separately.
 /// Dropping the last [`Arc`] without the GIL is fine: PyO3 queues the
 /// decref in its reference pool.
 #[derive(Clone)]

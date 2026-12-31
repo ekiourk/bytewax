@@ -556,16 +556,19 @@ where
                         let mut output_session = output.session(&cap);
 
                         item_inp_count.add(tmp_incoming.len() as u64, &labels);
-                        unwrap_any!(Python::with_gil(|py| {
-                            let batch: Vec<PyObject> =
-                                tmp_incoming.drain(..).map(PyObject::from).collect();
-                            with_timer!(
-                                write_batch_histogram,
-                                &labels,
+                        with_timer!(
+                            write_batch_histogram,
+                            &labels,
+                            unwrap_any!(Python::with_gil(|py| {
+                                // Unwrap with the GIL held so items
+                                // shared with other steps don't each
+                                // take it.
+                                let batch: Vec<PyObject> =
+                                    tmp_incoming.drain(..).map(PyObject::from).collect();
                                 sink.write_batch(py, batch)
                                     .reraise("error writing output batch")
-                            )
-                        }));
+                            }))
+                        );
 
                         output_session.give(());
                     });
