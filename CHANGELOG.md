@@ -26,6 +26,35 @@ notes on GitHub when we make a new release.__
   get slower, by about 10% with steps that do some work and 25-50%
   with only trivial steps.
 
+- Fixes {py:obj}`~bytewax.connectors.kafka.KafkaSource` hanging at
+  startup when an `oauth_cb` is set in `add_config` (e.g. with
+  `"sasl.mechanism": "OAUTHBEARER"`) and `confluent-kafka` is older
+  than 2.13: the callback was never called while fetching topic
+  metadata.
+
+- {py:obj}`~bytewax.connectors.kafka.KafkaSource` no longer blocks
+  forever at startup when the brokers are unreachable. It now gives
+  up fetching topic metadata after 30 seconds and fails with a
+  `RuntimeError` naming the brokers and topic. It also fails instead
+  of silently reading nothing when a topic has no partitions. See
+  "Startup and Unreachable Brokers" in the Kafka guide.
+
+- *Behavior change* {py:obj}`~bytewax.connectors.kafka.KafkaSink`
+  now fails the dataflow with a `RuntimeError` when a message isn't
+  delivered (e.g. unreachable brokers past `message.timeout.ms`, or a
+  missing topic the brokers don't auto-create). Previously such
+  messages were dropped silently, even with recovery enabled; now
+  resuming re-sends them (at-least-once). This requires running with
+  recovery and brokers acknowledging writes (not `acks=0`). Messages
+  still queued when the dataflow fails are dropped rather than waited
+  on.
+
+- {py:obj}`~bytewax.connectors.kafka.KafkaSink` now waits when the
+  producer's local queue is full instead of crashing with a
+  `BufferError`. A single message larger than the whole queue fails
+  with a clear error. A non-callable `on_delivery` in `add_config` is
+  rejected with a `TypeError` when the sink is built.
+
 ## v0.21.1
 
 - `join_window` operator now supports using stream-order via the
