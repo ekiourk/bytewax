@@ -555,19 +555,17 @@ where
 
                         let mut output_session = output.session(&cap);
 
-                        let batch: Vec<PyObject> = tmp_incoming
-                            .split_off(0)
-                            .into_iter()
-                            .map(|item| item.into())
-                            .collect();
-                        item_inp_count.add(batch.len() as u64, &labels);
-                        with_timer!(
-                            write_batch_histogram,
-                            &labels,
-                            unwrap_any!(Python::with_gil(|py| sink
-                                .write_batch(py, batch)
-                                .reraise("error writing output batch")))
-                        );
+                        item_inp_count.add(tmp_incoming.len() as u64, &labels);
+                        unwrap_any!(Python::with_gil(|py| {
+                            let batch: Vec<PyObject> =
+                                tmp_incoming.drain(..).map(PyObject::from).collect();
+                            with_timer!(
+                                write_batch_histogram,
+                                &labels,
+                                sink.write_batch(py, batch)
+                                    .reraise("error writing output batch")
+                            )
+                        }));
 
                         output_session.give(());
                     });

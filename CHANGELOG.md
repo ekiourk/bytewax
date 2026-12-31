@@ -22,7 +22,8 @@ notes on GitHub when we make a new release.__
 
 - Fixes dataflows slowing down as workers are added when a stream is
   read by more than one operator. Copying an item no longer takes the
-  GIL. The cost is one memory allocation per item: single-worker
+  GIL, and sinks take it once per batch instead of once per item. The
+  cost is one memory allocation per item: single-worker
   dataflows get slower, by about 10% with steps that do some work and
   25-50% with only trivial steps.
 
