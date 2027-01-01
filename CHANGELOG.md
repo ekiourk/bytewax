@@ -20,6 +20,12 @@ notes on GitHub when we make a new release.__
   `cp310-abi3-*.whl`. Downstream packagers may need to update tooling
   that pattern-matches on wheel names.
 
+- Copying items between steps no longer takes the GIL, which the
+  upgrade to PyO3 0.22 since v0.21.1 would otherwise have required.
+  The cost is one memory allocation per item: single-worker dataflows
+  get slower, by about 10% with steps that do some work and 25-50%
+  with only trivial steps.
+
 - Fixes {py:obj}`~bytewax.connectors.kafka.KafkaSource` hanging at
   startup when an `oauth_cb` is set in `add_config` (e.g. with
   `"sasl.mechanism": "OAUTHBEARER"`) and `confluent-kafka` is older

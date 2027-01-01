@@ -106,8 +106,11 @@ test-py-cov tests=pytests: _assert-venv
 # CPU-bound code by ~50–100×. Override the global 60s pytest-timeout to
 # 10 minutes per benchmark — still catches runaway loops but accommodates
 # instrumented runtime on 100k-item benchmarks.
+# The simulator runs one thread at a time, so the multi-worker
+# (`4thread`) benchmarks can take hours and don't show GIL contention.
+# Run those locally: `pytest --benchmark-only -k 4thread pytests/`
 test-benchmark:
-    pytest --codspeed --timeout=600 pytests/
+    pytest --codspeed --timeout=600 -k "not 4thread" pytests/
 
 # Test all code in the documentation; runs in CI
 test-doc: _assert-venv
